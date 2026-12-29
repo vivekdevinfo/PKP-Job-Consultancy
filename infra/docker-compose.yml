@@ -1,0 +1,49 @@
+# Local development stack. Credentials here are for local use only; never reuse them elsewhere.
+name: pkp-career-connect
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pkp
+      POSTGRES_USER: pkp
+      POSTGRES_PASSWORD: pkp
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pkp -d pkp"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  # Catches every outgoing email; open http://localhost:8025 to read verification and reset links.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+
+  api:
+    build: ../apps/api
+    profiles: [full]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/pkp
+      REDIS_HOST: redis
+      MAIL_HOST: mailpit
+      WEB_BASE_URL: http://localhost:3000
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  web:
+    build: ../apps/web
+    profiles: [full]
+    environment:
+      API_ORIGIN: http://api:8080
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

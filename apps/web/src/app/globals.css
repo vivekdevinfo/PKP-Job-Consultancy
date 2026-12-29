@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* PKP Career Connect design tokens (blueprint section 4). */
+@theme {
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #132c50;
+  --color-royal-700: #1d4ed8;
+  --color-royal-800: #1e40af;
+  --color-royal-50: #eff4ff;
+  --color-emerald-brand: #047857;
+  --color-emerald-brand-dark: #065f46;
+  --color-emerald-soft: #ecfdf5;
+  --color-surface: #f4f6fa;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+}
+
+html {
+  color: var(--color-navy-900);
+  background: #ffffff;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-royal-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

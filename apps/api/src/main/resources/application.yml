@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: pkp-career-connect-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pkp}
+    username: ${DB_USER:pkp}
+    password: ${DB_PASSWORD:pkp}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  session:
+    timeout: 8h
+    data:
+      redis:
+        namespace: pkp:session
+        # Indexed so that a password reset can sign the user out of every device.
+        repository-type: indexed
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+
+management:
+  health:
+    mail:
+      # A mail provider outage should not take the API out of the load balancer.
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+pkp:
+  # Session cookie Secure flag (see SessionConfig). Must be true in every deployed environment.
+  cookie-secure: ${COOKIE_SECURE:false}
+  web-base-url: ${WEB_BASE_URL:http://localhost:3000}
+  # Placeholder sender until PKP's real domain is set up.
+  mail-from: ${MAIL_FROM:no-reply@pkp-career-connect.example}
+  terms-version: "2027-01-draft"
+  privacy-notice-version: "2027-01-draft"
+  verify-email-ttl: 48h
+  reset-password-ttl: 30m
