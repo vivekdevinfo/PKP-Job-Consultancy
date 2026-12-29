@@ -68,3 +68,4 @@ The site shows no jobs, testimonials, partners or statistics until real, approve
 Set `COOKIE_SECURE=true`, `WEB_BASE_URL`, `MAIL_HOST`/`MAIL_USER`/`MAIL_PASSWORD`, `MAIL_FROM`, `DB_URL`,
 `DB_USER`, `DB_PASSWORD` and `REDIS_HOST` on the API, and `API_ORIGIN` and `SITE_URL` on the web app.
 Keep secrets in the hosting platform's secret store, never in the repository.
+# PKP-Job-Consultancy
