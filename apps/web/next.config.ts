@@ -11,7 +11,17 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
-const nextConfig: NextConfig = {
+// STATIC_EXPORT=1 builds plain HTML/JS into dist-static/ for the dev-only "local" API profile,
+// which serves the site itself so a machine without Node.js can run the platform.
+const staticExport = process.env.STATIC_EXPORT === "1";
+
+const nextConfig: NextConfig = staticExport ? {
+  output: "export",
+  distDir: "dist-static",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  poweredByHeader: false,
+} : {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

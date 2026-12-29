@@ -15,7 +15,22 @@ design system, schema and API spec).
 | `infra/docker-compose.yml` | Local PostgreSQL 16, Redis 7 and Mailpit (catches outgoing email) |
 | `.github/workflows/ci.yml` | Tests, lint, type check, builds and Docker images on every pull request |
 
-## Run locally
+## Run locally with only Java 21 and Maven (no Docker, no Node.js)
+
+For locked-down laptops. Dev only: never use this profile on a server.
+
+```bash
+cd apps/api
+mvn -Plocal spring-boot:run        # Windows: set JAVA_HOME to a JDK 21 first
+```
+
+Open http://localhost:8080. The `local` profile starts an embedded PostgreSQL 16 (binaries come from
+Maven Central; data is kept in `~/.pkp-career-connect/local-db`), keeps sessions in memory, serves the
+prebuilt web app from `apps/web/dist-static`, and prints verification and password-reset links in the
+console instead of emailing them. After changing the web app, regenerate the static build on a machine
+with Node.js: `cd apps/web && STATIC_EXPORT=1 npx next build`.
+
+## Run locally (full stack)
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d        # postgres, redis, mailpit

@@ -1,0 +1,24 @@
+# DEV ONLY profile: mvn -Plocal spring-boot:run   then open http://localhost:8080
+# Needs only Java 21 and Maven. Never enable this profile on a server.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.health.DataRedisHealthContributorAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.health.DataRedisReactiveHealthContributorAutoConfiguration
+      - org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration
+      - org.springframework.boot.mail.autoconfigure.MailSenderAutoConfiguration
+      - org.springframework.boot.mail.autoconfigure.MailSenderValidatorAutoConfiguration
+
+pkp:
+  web-base-url: http://localhost:8080
+  cookie-secure: false
+  mail:
+    # Verification and reset links are printed in the console instead of being emailed.
+    log-only: true
+  local:
+    web-dir: ../web/dist-static
+    db-dir: ${user.home}/.pkp-career-connect/local-db
+    db-port: 54329

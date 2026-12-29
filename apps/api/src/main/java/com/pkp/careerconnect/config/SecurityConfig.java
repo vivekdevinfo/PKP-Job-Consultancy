@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -24,9 +25,12 @@ import org.springframework.security.web.context.SecurityContextRepository;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** The REST API and actuator: sessions, CSRF and role checks. */
     @Bean
+    @Order(1)
     SecurityFilterChain api(HttpSecurity http, SecurityContextRepository contextRepository) throws Exception {
         http
+            .securityMatcher("/api/**", "/actuator/**")
             .securityContext(c -> c.securityContextRepository(contextRepository))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             // XSRF-TOKEN cookie, echoed back by the web app in the X-XSRF-TOKEN header.
@@ -51,6 +55,25 @@ public class SecurityConfig {
             .headers(h -> h
                 .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
                 .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000)));
+        return http.build();
+    }
+
+    /**
+     * Anything else is static web content (served by the API only in the dev-only local profile;
+     * in production the Next.js server serves the site). Public, read-only.
+     */
+    @Bean
+    @Order(2)
+    SecurityFilterChain staticSite(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
+            .csrf(c -> c.disable())
+            .requestCache(r -> r.disable())
+            .securityContext(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .formLogin(f -> f.disable())
+            .httpBasic(b -> b.disable())
+            .headers(h -> h.frameOptions(f -> f.deny()));
         return http.build();
     }
 

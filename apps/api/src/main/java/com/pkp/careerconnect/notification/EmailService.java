@@ -3,6 +3,8 @@ package com.pkp.careerconnect.notification;
 import com.pkp.careerconnect.config.AppProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -19,10 +21,16 @@ public class EmailService {
 
     private final JavaMailSender mail;
     private final AppProperties props;
+    private final boolean logOnly;
 
-    public EmailService(JavaMailSender mail, AppProperties props) {
-        this.mail = mail;
+    /**
+     * @param logOnly dev-only switch (local profile): print emails to the console instead of sending them.
+     */
+    public EmailService(ObjectProvider<JavaMailSender> mail, AppProperties props,
+                        @Value("${pkp.mail.log-only:false}") boolean logOnly) {
+        this.mail = mail.getIfAvailable();
         this.props = props;
+        this.logOnly = logOnly;
     }
 
     public void sendVerification(String to, String name, String token) {
@@ -41,6 +49,10 @@ public class EmailService {
     }
 
     private void send(String to, String subject, String body) {
+        if (logOnly || mail == null) {
+            log.warn("[DEV ONLY - email not sent] To: {} | Subject: {}\n{}", to, subject, body);
+            return;
+        }
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(props.mailFrom());
         msg.setTo(to);
